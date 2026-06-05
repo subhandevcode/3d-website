@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RIBBON · 3D Scroll Experience</title>
+<style>
+  :root{
+    --bg:#05060a;
+    --ink:#f4f6ff;
+    --muted:#8b93b5;
+    --accent:#00e0ff;
+    --accent2:#ff2d8c;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* fixed 3D canvas behind everything */
+  #scene{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
+  }
+
+  /* progress bar */
+  #progress{
+    position:fixed;
+    top:0;left:0;height:3px;width:0%;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));
+    z-index:50;
+    box-shadow:0 0 18px var(--accent);
+  }
+
+  /* top nav */
+  nav{
+    position:fixed;top:0;left:0;right:0;
+    display:flex;justify-content:space-between;align-items:center;
+    padding:22px 40px;z-index:40;mix-blend-mode:difference;
+  }
+  nav .logo{font-weight:800;letter-spacing:6px;font-size:15px}
+  nav .links{display:flex;gap:28px;font-size:13px;letter-spacing:2px;opacity:.8}
+  nav .links span{cursor:pointer}
+
+  /* content sits above canvas */
+  main{position:relative;z-index:10}
+  section{
+    min-height:100vh;
+    display:flex;flex-direction:column;justify-content:center;
+    padding:0 8vw;
+  }
+  .right{align-items:flex-end;text-align:right}
+  .center{align-items:center;text-align:center}
+
+  .eyebrow{
+    font-size:13px;letter-spacing:5px;text-transform:uppercase;
+    color:var(--accent);margin-bottom:18px;
+    opacity:0;transform:translateY(30px);
+  }
+  h1{
+    font-size:clamp(48px,10vw,150px);
+    font-weight:800;line-height:.95;letter-spacing:-3px;
+    opacity:0;transform:translateY(40px);
+  }
+  h2{
+    font-size:clamp(34px,6vw,80px);
+    font-weight:800;line-height:1;letter-spacing:-2px;
+    opacity:0;transform:translateY(40px);
+  }
+  p.lead{
+    margin-top:24px;max-width:520px;font-size:clamp(15px,1.6vw,19px);
+    line-height:1.7;color:var(--muted);
+    opacity:0;transform:translateY(40px);
+  }
+  .gradient{
+    background:linear-gradient(120deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+
+  /* reveal animation when in view */
+  .reveal{opacity:1 !important;transform:translateY(0) !important;
+    transition:opacity 1s cubic-bezier(.2,.7,.2,1),transform 1s cubic-bezier(.2,.7,.2,1)}
+  .d1{transition-delay:.05s}.d2{transition-delay:.18s}.d3{transition-delay:.32s}
+
+  .scroll-hint{
+    position:fixed;bottom:28px;left:50%;transform:translateX(-50%);
+    font-size:11px;letter-spacing:4px;color:var(--muted);z-index:40;
+    animation:bob 2s ease-in-out infinite;
+  }
+  @keyframes bob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(8px)}}
+
+  .stats{display:flex;gap:60px;margin-top:50px;flex-wrap:wrap;justify-content:center}
+  .stat .num{font-size:clamp(36px,5vw,64px);font-weight:800}
+  .stat .lbl{font-size:12px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-top:6px}
+
+  footer{
+    position:relative;z-index:10;text-align:center;
+    padding:80px 20px 60px;color:var(--muted);font-size:13px;letter-spacing:2px;
+  }
+  footer .big{font-size:clamp(40px,8vw,110px);font-weight:800;color:var(--ink);letter-spacing:-2px;margin-bottom:30px}
+
+  @media(max-width:640px){nav{padding:18px 22px}nav .links{display:none}section{padding:0 7vw}}
+</style>
+</head>
+<body>
+  <div id="progress"></div>
+  <canvas id="scene"></canvas>
+
+  <nav>
+    <div class="logo">R / B / N</div>
+    <div class="links"><span>WORK</span><span>STUDIO</span><span>CONTACT</span></div>
+  </nav>
+
+  <main>
+    <section class="center">
+      <div class="eyebrow">SCROLL TO UNRAVEL</div>
+      <h1>THE <span class="gradient">RIBBON</span></h1>
+      <p class="lead" style="text-align:center;margin-left:auto;margin-right:auto">
+        A living strand of light that twists through space as you move.
+        Pure WebGL. No images. Just math, motion, and momentum.
+      </p>
+    </section>
+
+    <section>
+      <div class="eyebrow">01 — FLOW</div>
+      <h2>Motion that<br>follows you.</h2>
+      <p class="lead">Every pixel of scroll bends the ribbon through 3D space.
+        It accelerates, twists and catches the light in real time — a single
+        continuous geometry rendered live in your browser.</p>
+    </section>
+
+    <section class="right">
+      <div class="eyebrow">02 — DEPTH</div>
+      <h2>Built from<br>thousands of points.</h2>
+      <p class="lead" style="margin-left:auto">A Catmull-Rom curve tubed into a
+        glowing band, lit by two coloured points and a soft rim. The camera
+        glides along the path while you read.</p>
+    </section>
+
+    <section class="center">
+      <div class="eyebrow">03 — IMPACT</div>
+      <h2 class="gradient">Numbers don't lie.</h2>
+      <div class="stats">
+        <div class="stat reveal-target"><div class="num gradient">60</div><div class="lbl">FPS Target</div></div>
+        <div class="stat reveal-target"><div class="num gradient">1.2K</div><div class="lbl">Curve Points</div></div>
+        <div class="stat reveal-target"><div class="num gradient">0</div><div class="lbl">Images Used</div></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="big">Let's twist.</div>
+    <div>BUILT WITH THREE.JS · © 2026 RIBBON STUDIO</div>
+  </footer>
+
+  <div class="scroll-hint">↓ SCROLL</div>
+
+  <script type="importmap">
+  { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    const canvas = document.getElementById('scene');
+    const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(innerWidth, innerHeight);
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x05060a, 0.02);
+
+    const camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, 0.1, 200);
+    camera.position.set(0, 0, 14);
+
+    // ---- build a flowing ribbon curve ----
+    const POINTS = 40;
+    const pts = [];
+    for (let i = 0; i < POINTS; i++){
+      const t = i / (POINTS - 1);
+      const a = t * Math.PI * 6;            // how many twists along the strand
+      pts.push(new THREE.Vector3(
+        Math.sin(a) * 6,
+        (t - 0.5) * 60,                     // long vertical run
+        Math.cos(a * 1.3) * 6
+      ));
+    }
+    const curve = new THREE.CatmullRomCurve3(pts);
+
+    const tubeGeo = new THREE.TubeGeometry(curve, 1200, 0.55, 16, false);
+    const tubeMat = new THREE.MeshStandardMaterial({
+      color:0x111426, metalness:0.85, roughness:0.25,
+      emissive:0x001018, side:THREE.DoubleSide
+    });
+    const ribbon = new THREE.Mesh(tubeGeo, tubeMat);
+    scene.add(ribbon);
+
+    // glowing wire overlay for that "light strand" feel
+    const wireGeo = new THREE.TubeGeometry(curve, 600, 0.58, 8, false);
+    const wireMat = new THREE.MeshBasicMaterial({color:0x00e0ff, wireframe:true, transparent:true, opacity:0.12});
+    scene.add(new THREE.Mesh(wireGeo, wireMat));
+
+    // ---- lights ----
+    scene.add(new THREE.AmbientLight(0x404060, 0.6));
+    const l1 = new THREE.PointLight(0x00e0ff, 800, 120); l1.position.set(10,10,12); scene.add(l1);
+    const l2 = new THREE.PointLight(0xff2d8c, 800, 120); l2.position.set(-10,-8,10); scene.add(l2);
+    const rim = new THREE.DirectionalLight(0xffffff, 1.2); rim.position.set(0,1,3); scene.add(rim);
+
+    // ---- floating particles for depth ----
+    const pGeo = new THREE.BufferGeometry();
+    const N = 400, arr = new Float32Array(N*3);
+    for(let i=0;i<N*3;i++) arr[i] = (Math.random()-0.5)*80;
+    pGeo.setAttribute('position', new THREE.BufferAttribute(arr,3));
+    const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({color:0x6677aa,size:0.12,transparent:true,opacity:0.6}));
+    scene.add(particles);
+
+    // ---- scroll driving ----
+    let targetScroll = 0, scroll = 0;
+    const maxScroll = () => document.body.scrollHeight - innerHeight;
+    addEventListener('scroll', () => { targetScroll = scrollY / maxScroll(); });
+
+    // mouse parallax
+    let mx=0,my=0;
+    addEventListener('mousemove', e=>{ mx=(e.clientX/innerWidth-0.5); my=(e.clientY/innerHeight-0.5); });
+
+    const up = new THREE.Vector3(0,1,0);
+    function animate(){
+      requestAnimationFrame(animate);
+      scroll += (targetScroll - scroll) * 0.07;   // smooth easing
+
+      // move camera ALONG the ribbon as you scroll
+      const t = Math.min(Math.max(scroll,0.001),0.999);
+      const pos = curve.getPointAt(t);
+      const ahead = curve.getPointAt(Math.min(t+0.04,1));
+
+      camera.position.lerp(new THREE.Vector3(pos.x + 8 + mx*3, pos.y, pos.z + 8 - my*3), 0.1);
+      camera.lookAt(ahead.x, ahead.y, ahead.z);
+
+      ribbon.rotation.y += 0.0015;
+      particles.rotation.y += 0.0004;
+
+      l1.position.x = Math.sin(Date.now()*0.0005)*12;
+      l2.position.x = Math.cos(Date.now()*0.0004)*12;
+
+      renderer.render(scene, camera);
+
+      document.getElementById('progress').style.width = (scroll*100).toFixed(1) + '%';
+    }
+    animate();
+
+    addEventListener('resize', ()=>{
+      camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    });
+
+    // ---- reveal text on scroll ----
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(en=>{
+        if(en.isIntersecting){
+          const els = en.target.querySelectorAll('.eyebrow,h1,h2,p.lead,.stat');
+          els.forEach((el,i)=>{ el.classList.add('reveal'); el.classList.add('d'+Math.min(i+1,3)); });
+        }
+      });
+    },{threshold:0.35});
+    document.querySelectorAll('section').forEach(s=>io.observe(s));
+
+    // hide scroll hint after first scroll
+    addEventListener('scroll', ()=>{ if(scrollY>50) document.querySelector('.scroll-hint').style.opacity=0; }, {once:true});
+  </script>
+</body>
+</html>
